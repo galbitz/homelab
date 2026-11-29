@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Apply nix config to an installed host. Usage: nix:deploy <host-config> <ip-or-hostname>"
+
+set -euo pipefail
+host="${1:?usage: nix:deploy <host-config> <ip-or-hostname>}"
+target="${2:?usage: nix:deploy <host-config> <ip-or-hostname>}"
+
+# known hosts live in the cached volume when running in docker, in ~/.cache otherwise
+export NIX_SSHOPTS="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$HOME/.cache/homelab-known-hosts"
+if ! command -v nix >/dev/null 2>&1 || [ "${NIX_USE_DOCKER:-0}" = "1" ]; then
+  export NIX_SSHOPTS="-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/root/.cache/homelab-known-hosts"
+fi
+
+exec "$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh" \
+  nix run nixpkgs#nixos-rebuild -- switch \
+  --flake ".#${host}" \
+  --target-host "root@${target}"

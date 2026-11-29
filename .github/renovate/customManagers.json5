@@ -20,5 +20,19 @@
       ],
       datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
     },
+    {
+      customType: "regex",
+      description: ["Versions in nix files and scripts: name = \"value\";"],
+      managerFilePatterns: [
+        "/(^|/)nix/.+\\.(nix|sh)$/",
+      ],
+      matchStrings: [
+        // # renovate: datasource=docker depName=fnsys/dockhand
+        // default = "v1.0.59";
+        // # renovate: datasource=docker depName=nixos/nix
+        // nix_version="2.36.0"
+        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*\\w+\\s*=\\s*\"(?<currentValue>[^\"]+)\"",
+      ],
+    },
   ],
 }

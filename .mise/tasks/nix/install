@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Install NixOS on a fresh machine booted from the NixOS ISO (wipes the disk). Usage: nix:install <host-config> <ip>"
+
+set -euo pipefail
+host="${1:?usage: nix:install <host-config> <ip>}"
+ip="${2:?usage: nix:install <host-config> <ip>}"
+
+# the host key changes when the machine reboots from the ISO into the installed system
+exec "$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh" \
+  nix run github:nix-community/nixos-anywhere -- \
+  --flake ".#${host}" \
+  --target-host "root@${ip}" \
+  --ssh-option StrictHostKeyChecking=no \
+  --ssh-option UserKnownHostsFile=/dev/null

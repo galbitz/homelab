@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Evaluate all nix configurations without building or deploying"
+
+set -euo pipefail
+exec "$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh" nix flake check --no-build
