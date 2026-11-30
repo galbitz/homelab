@@ -7,6 +7,8 @@ flake.nix                    host definitions
 hosts/<name>/default.nix     host specific settings (hardware, hostname, enabled services)
 hosts/<name>/disk.nix        disk layout (disko)
 modules/                     reusable pieces, roughly one per ansible role
+hosts/<name>/secrets.yaml    sops encrypted secrets, decrypted on the host (sops-nix)
+hosts/<name>/host-keys.yaml  sops encrypted ssh host key, restored by nix:install
 ```
 
 Currently one test host: `dockhand-vm` (docker + [Dockhand](https://dockhand.pro) on port 3000).
@@ -56,7 +58,22 @@ mise run nix:check                       # evaluate only
 mise run nix:deploy dockhand-vm <ip>     # build locally and switch the server
 ```
 
+## Secrets and host keys
+
+Each host has two sops files in `hosts/<name>/`:
+
+- `secrets.yaml`: the host's secrets. The host decrypts it at activation with its ssh host key
+  (sops-nix). Also encrypted to the workstation's `age.key`, for editing: `sops nix/hosts/<name>/secrets.yaml`.
+- `host-keys.yaml`: the host's ssh host key (ed25519), encrypted to `age.key` only. `nix:install` copies it
+  to the new system, so a reinstalled host keeps its identity and can decrypt its secrets on first boot.
+
+`mta_remotes` is a copy of `MTA_REMOTES` in `.env.json` (used by ansible); change both.
+
 ## Add another server
 
 1. Copy `hosts/dockhand-vm` to `hosts/<name>`, adjust hostname and disk.
 2. Add a `nixosConfigurations.<name>` entry in `flake.nix` with the modules it needs.
+3. `mise run nix:host-keys <name>` generates its ssh host key and prints its age key.
+4. In `.sops.yaml`, copy the `dockhand-vm/secrets` rule for the new host with that age key, then create
+   `sops nix/hosts/<name>/secrets.yaml`.
+5. `git add nix/`, then install as above.

@@ -2,6 +2,7 @@
 # Run a command from the nix/ directory with nix available.
 # Uses the host's nix if installed, otherwise the nixos/nix docker image.
 # Set NIX_USE_DOCKER=1 to force docker.
+# Set NIX_DOCKER_MOUNT=<dir> to also make a directory outside the repo available (read-only, same path).
 #
 # usage: nix-docker.sh nix flake check --no-build
 
@@ -31,6 +32,7 @@ sandbox = false"
   -e HOST_UID="$(id -u)"
   -e HOST_GID="$(id -g)"
 )
+[ -n "${NIX_DOCKER_MOUNT:-}" ] && args+=(-v "$NIX_DOCKER_MOUNT":"$NIX_DOCKER_MOUNT":ro)
 [ -t 0 ] && [ -t 1 ] && args+=(-t)
 
 # 1Password (or any ssh agent) provides the keys; the container never sees key files

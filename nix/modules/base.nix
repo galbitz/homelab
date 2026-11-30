@@ -23,6 +23,13 @@ in
 
   services.openssh = {
     enable = true;
+    # restored by nix:install from hosts/<name>/host-keys.yaml, and used by sops-nix
+    hostKeys = [
+      {
+        type = "ed25519";
+        path = "/etc/ssh/ssh_host_ed25519_key";
+      }
+    ];
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;

@@ -18,7 +18,10 @@
 
   services.qemuGuest.enable = true;
 
+  sops.defaultSopsFile = ./secrets.yaml;
+
   homelab.dockhand.enable = true;
+  homelab.mta.enable = true;
 
   # Never change this after first install; it is not the NixOS version.
   system.stateVersion = "26.11";

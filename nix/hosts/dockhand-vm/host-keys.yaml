@@ -1,0 +1,17 @@
+ssh_host_ed25519_key: ENC[AES256_GCM,data:khwvyCh6f58QuAKKxT7ml2Vs198vzU59Bj5453c/n32N5YKFIt5Bcs+mRns1TM/FUoIWJ6mR1aBCCWLd0HVcpC8qY1t3OArhsZxnYHqEQ/yIAdHSu4IoOjxazvmSFziL0ChBnM3/jtslCYK1e8PfMh5vBjBQ/ZeZyOwzVWZ+gmEb6f+dBIBEQmMCcKljCHzFNSeDcnrdapzh1xBom/SbsWzXz38qi+sjzzGDH79CbnEcIxA/rlLm4+cRgczWULN5ztIVAwuZ38abqiYM9gzbn+TYaaEpEQwGyIx/Q1Ry47ryvMarbUI067GVBTMtkdzPvEnnAZhR2K6ftZAmkjR0ttJJKKJ1qnMtu+ACa6D+L/7XsJXLsjsZlaGOjSYSijqMeRQj87ahcVcfboYI1Zd3c6ZEuQUztQfK9Om7iwBYH88IkkINYvQj9TnS6WA+4bd0RhZetYR/i37QPhLwc1y72YX+uS2YDGx3vhB4hgUnf1gKZSPdx+Z+xd1AGgF7FxVvgbQ6XhiHcFQhdCfd1muV+UA5c9E2eJgMJDSf,iv:z2iyaKGwwLoQcvERaoH+THZpotreZ2TgsWxHdVAbQdw=,tag:b1bWMP6u0s3xOsTQzCI7Cg==,type:str]
+ssh_host_ed25519_key.pub: ENC[AES256_GCM,data:WMo4HFydextSgS1dp+0SNmw5i16ZYvT+GD6gzwMT2oz2JDi4dJfxmezepFVpEliyy+1WUgbQhzhzwKDPcgvNotAk1m/jmvxXSHDJZQHPvIBOuP2i/kObFvbzhX96aRjLrb8=,iv:aw/DXext5VI0ZIgqn3NBp07hI+QV9vd0Cu9UqLy2LYw=,tag:b8OQDm+wCFLHAp82XDckpw==,type:str]
+sops:
+  age:
+    - enc: |
+        -----BEGIN AGE ENCRYPTED FILE-----
+        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBUeHkyWmxua21RbVZZclVZ
+        MHE1TGV6SmNEZkxUcGc3Y2JxTEhJZlFXemd3CklDTUxSL01xMXZzcC8zSmVic01n
+        R3U5Z2JiTkd1S2xEbS9ZVWtwM0p2bGcKLS0tIFJMNHc0clpna0RlcVRvWHFKdnI5
+        eGMrMlN2a1JBV0M5YXlyWHF2Z21BNE0Kyh+Rxf649yamVB3Tc/+6o2r5C2Uj1bOr
+        uLJC8OqeO+fgYXtpibv4dCOf6Odz+bCliaVENqo0nd6Cy1gLN2+45g==
+        -----END AGE ENCRYPTED FILE-----
+      recipient: age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
+  lastmodified: "2026-11-30T00:57:41Z"
+  mac: ENC[AES256_GCM,data:tcNZFCqZ07FBdx1xzPvEke0iC9pS56Px8DueQJ7sUNVIuJGcrPzFI2onVBN0q1PEHCSz58LaSLQH7vm5J3mxZnAje8TQAj6YD7whj8Khhqd4kOPy9sBCd3fQagrnfbChjg6MU0WrnbCYHlZGoioszLK5T2QEMeWW97BFUWsNOfA=,iv:z7iQPRrD2f3YmjnQ7dIslSP04ShnalzCnsfei4c4eP4=,tag:fTqGwQ/L4z5edNurNG4a+g==,type:str]
+  unencrypted_suffix: _unencrypted
+  version: 3.13.3

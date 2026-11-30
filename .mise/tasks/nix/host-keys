@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#MISE description="Generate and encrypt the ssh host key for a new host. Usage: nix:host-keys <host-config>"
+
+set -euo pipefail
+host="${1:?usage: nix:host-keys <host-config>}"
+cd "$MISE_CONFIG_ROOT"
+out="nix/hosts/$host/host-keys.yaml"
+[ -d "nix/hosts/$host" ] || { echo "nix/hosts/$host does not exist" >&2; exit 1; }
+[ ! -e "$out" ] || { echo "$out already exists, not replacing the host's identity" >&2; exit 1; }
+
+# tmpfs, the plaintext keys never touch the disk
+tmp="$(mktemp -d -p "${XDG_RUNTIME_DIR:-/dev/shm}")"
+trap 'rm -rf "$tmp"' EXIT
+
+# the only type in services.openssh.hostKeys (modules/base.nix)
+ssh-keygen -q -t ed25519 -N "" -C "root@$host" -f "$tmp/ssh_host_ed25519_key"
+
+python3 -c '
+import json, pathlib, sys
+print(json.dumps({f.name: f.read_text() for f in sorted(pathlib.Path(sys.argv[1]).iterdir())}))
+' "$tmp" | sops -e --input-type json --output-type yaml --filename-override "$out" /dev/stdin > "$tmp/encrypted"
+cp "$tmp/encrypted" "$out"
+
+echo "wrote $out"
+echo "age key for .sops.yaml:"
+nix/scripts/nix-docker.sh nix run nixpkgs#ssh-to-age < "$tmp/ssh_host_ed25519_key.pub"

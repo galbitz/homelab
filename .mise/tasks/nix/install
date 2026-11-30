@@ -5,10 +5,33 @@ set -euo pipefail
 host="${1:?usage: nix:install <host-config> <ip>}"
 ip="${2:?usage: nix:install <host-config> <ip>}"
 
-# the host key changes when the machine reboots from the ISO into the installed system
-exec "$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh" \
+keys="$MISE_CONFIG_ROOT/nix/hosts/$host/host-keys.yaml"
+[ -f "$keys" ] || { echo "$keys is missing, run: mise run nix:host-keys $host" >&2; exit 1; }
+
+# tmpfs, the plaintext keys never touch the disk
+tmp="$(mktemp -d -p "${XDG_RUNTIME_DIR:-/dev/shm}")"
+trap 'rm -rf "$tmp"' EXIT
+
+# Restore the host's ssh keys, so it keeps its identity and can decrypt its secrets on first boot.
+# Permissions are kept on the target, so directories have to be 755 and keys 600.
+extra="$tmp/extra"
+install -d -m 755 "$extra" "$extra/etc" "$extra/etc/ssh"
+sops -d --output-type json "$keys" | python3 -c '
+import json, os, sys
+for name, content in json.load(sys.stdin).items():
+    assert name.startswith("ssh_host_") and "/" not in name, name
+    path = os.path.join(sys.argv[1], name)
+    with open(path, "w") as f:
+        os.chmod(path, 0o644 if name.endswith(".pub") else 0o600)
+        f.write(content)
+' "$extra/etc/ssh"
+[ -s "$extra/etc/ssh/ssh_host_ed25519_key" ] || { echo "no ed25519 key in $keys" >&2; exit 1; }
+
+# until the reboot into the installed system the ISO has its own, random host key
+NIX_DOCKER_MOUNT="$extra" "$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh" \
   nix run github:nix-community/nixos-anywhere -- \
   --flake ".#${host}" \
   --target-host "root@${ip}" \
+  --extra-files "$extra" \
   --ssh-option StrictHostKeyChecking=no \
   --ssh-option UserKnownHostsFile=/dev/null

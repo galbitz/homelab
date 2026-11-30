@@ -18,6 +18,17 @@ creation_rules:
     key_groups:
       - age:
           - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
+  - # ssh host private keys of NixOS hosts, only used by nix:install. Never add hosts here.
+    path_regex: nix/hosts/[^/]+/host-keys\.yaml
+    key_groups:
+      - age:
+          - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
+  - # NixOS secrets, decrypted on the host with its ssh host key (sops-nix)
+    path_regex: nix/hosts/dockhand-vm/secrets\.yaml
+    key_groups:
+      - age:
+          - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
+          - age1ekel5m8cdfslvqm3rguk8tdx5g6cv9sw8pvtthg9r4tx4nqgj9sst77sfs # dockhand-vm
 stores:
   yaml:
     indent: 2
