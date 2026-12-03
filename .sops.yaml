@@ -9,6 +9,11 @@ creation_rules:
     key_groups:
       - age:
           - "age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj"
+  - # ssh host private keys of NixOS hosts, only used by nix:install. Never add hosts here.
+    path_regex: ^nix/secrets/host-keys/[^/]+\.yaml$
+    key_groups:
+      - age:
+          - *admin
   - path_regex: .*\.secret(\.sops)?\.yaml
     encrypted_regex: ^(data|stringData)$
     key_groups:
@@ -22,13 +27,8 @@ creation_rules:
     key_groups:
       - age:
           - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
-  - # ssh host private keys of NixOS hosts, only used by nix:install. Never add hosts here.
-    path_regex: nix/secrets/host-keys/[^/]+\.yaml
-    key_groups:
-      - age:
-          - *admin
   - # NixOS secrets of the mta module, decrypted on each host that enables it (sops-nix)
-    path_regex: nix/secrets/mta\.yaml
+    path_regex: ^nix/secrets/mta\.yaml$
     key_groups:
       - age:
           - *admin

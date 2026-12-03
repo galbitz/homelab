@@ -17,8 +17,10 @@ ssh-keygen -q -t ed25519 -N "" -C "root@$host" -f "$tmp/ssh_host_ed25519_key"
 
 python3 -c '
 import json, pathlib, sys
-print(json.dumps({f.name: f.read_text() for f in sorted(pathlib.Path(sys.argv[1]).iterdir())}))
-' "$tmp" | sops -e --input-type json --output-type yaml --filename-override "$out" /dev/stdin > "$tmp/encrypted"
+paths = map(pathlib.Path, sys.argv[1:])
+print(json.dumps({path.name: path.read_text() for path in paths}))
+' "$tmp/ssh_host_ed25519_key" "$tmp/ssh_host_ed25519_key.pub" |
+  sops -e --input-type json --output-type yaml --filename-override "$out" /dev/stdin > "$tmp/encrypted"
 cp "$tmp/encrypted" "$out"
 
 echo "wrote $out"
