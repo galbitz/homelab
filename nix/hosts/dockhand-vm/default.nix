@@ -20,6 +20,10 @@
 
   homelab.dockhand.enable = true;
   homelab.mta.enable = true;
+  homelab.autoupdate = {
+    enable = true;
+    time = "03:00"; # weekly upgrade + reboot slot; stagger across hosts
+  };
 
   # Never change this after first install; it is not the NixOS version.
   system.stateVersion = "26.11";

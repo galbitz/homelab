@@ -58,6 +58,25 @@ mise run nix:check                       # evaluate only
 mise run nix:deploy dockhand-vm <ip>     # build locally and switch the server
 ```
 
+## Automatic upgrades
+
+Hosts with `homelab.autoupdate.enable` upgrade themselves once a week (default Sunday 03:00, set
+per host with `homelab.autoupdate.time`/`day`; give each host its own slot so they don't all go down
+at once). They rebuild from `github:galbitz/homelab?dir=nix` on `main`, so:
+
+- **Everything pushed to `main` gets deployed** at each host's next weekly slot. Test with
+  `nix:deploy` before pushing.
+- Security fixes arrive through `flake.lock`. Renovate opens a lock-maintenance PR on Saturday night
+  and automerges it once the `Nix` workflow has built every host. If the build fails, the PR stays
+  open and hosts keep their current versions.
+- Services restart when the new config is switched to. If the kernel changed, the host reboots,
+  but only if the upgrade finishes between an hour before and two hours after its slot. An upgrade
+  outside that window (e.g. caught up at boot after the host was off) is installed for the next boot only.
+- A failed upgrade is mailed to `notification_email` in `secrets/autoupdate.yaml` (needs `homelab.mta`).
+  Check by hand: `systemctl start nixos-upgrade; journalctl -fu nixos-upgrade`.
+- `flake.nix` follows a NixOS release branch (`nixos-26.11`), which only gets fixes for ~7 months.
+  Move to the next release (`nixos-27.05`, ...) by hand before it ends.
+
 ## Secrets and host keys
 
 All sops files live in `secrets/`, laid out like `modules/`:
@@ -73,7 +92,8 @@ All sops files live in `secrets/`, laid out like `modules/`:
 The age keys are defined once at the top of `.sops.yaml` (`&admin`, `&<host>`) and referenced in the rules.
 After changing a rule's recipients, run `sops updatekeys nix/secrets/<module>.yaml`.
 
-`mta_remotes` is a copy of `MTA_REMOTES` in `.env.json` (used by ansible); change both.
+`mta_remotes` is a copy of `MTA_REMOTES` and `secrets/autoupdate.yaml`'s `notification_email` a copy of
+`HOMELAB_EMAIL` in `.env.json` (used by ansible); change both.
 
 ## Add another server
 

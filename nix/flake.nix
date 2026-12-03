@@ -21,6 +21,7 @@
         sops-nix.nixosModules.sops
         ./hosts/dockhand-vm
         ./modules/base.nix
+        ./modules/autoupdate.nix
         ./modules/docker.nix
         ./modules/dockhand.nix
         ./modules/mta.nix

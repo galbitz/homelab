@@ -33,6 +33,12 @@ creation_rules:
       - age:
           - *admin
           - *dockhand-vm
+  - # NixOS secrets of the autoupdate module, decrypted on each host that enables it (sops-nix)
+    path_regex: ^nix/secrets/autoupdate\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *dockhand-vm
 stores:
   yaml:
     indent: 2
