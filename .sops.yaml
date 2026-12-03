@@ -39,6 +39,12 @@ creation_rules:
       - age:
           - *admin
           - *test-vm
+  - # NixOS secrets of the nut module, decrypted on each host that enables it (sops-nix)
+    path_regex: ^nix/secrets/nut\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *test-vm
 stores:
   yaml:
     indent: 2

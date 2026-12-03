@@ -24,6 +24,7 @@
         ./modules/autoupdate.nix
         ./modules/docker.nix
         ./modules/mta.nix
+        ./modules/nut.nix
       ];
     };
   };
