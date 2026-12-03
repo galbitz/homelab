@@ -11,7 +11,8 @@ secrets/<module>.yaml        sops encrypted secrets of modules/<module>.nix, dec
 secrets/host-keys/<name>.yaml  sops encrypted ssh host key, restored by nix:install
 ```
 
-Currently one test host: `dockhand-vm` (docker + [Dockhand](https://dockhand.pro) on port 3000).
+Currently one host: `test-vm`, a throwaway VM for trying out experimental modules and changes before
+they go to real hosts.
 
 ## Prerequisites (workstation)
 
@@ -42,12 +43,11 @@ Flakes only see files tracked by git, so `git add nix/` after creating new files
 4. From this repo:
 
    ```
-   mise run nix:install dockhand-vm <ip>
+   mise run nix:install test-vm <ip>
    ```
 
    This partitions the disk, installs NixOS and reboots into it. After reboot only the ssh key
    from `modules/base.nix` works.
-5. Open `http://<ip>:3000` and create the admin user (Settings > Authentication).
 
 ## Change something
 
@@ -55,7 +55,7 @@ Edit the nix files, then:
 
 ```
 mise run nix:check                       # evaluate only
-mise run nix:deploy dockhand-vm <ip>     # build locally and switch the server
+mise run nix:deploy test-vm <ip>     # build locally and switch the server
 ```
 
 ## Automatic upgrades
@@ -97,7 +97,7 @@ After changing a rule's recipients, run `sops updatekeys nix/secrets/<module>.ya
 
 ## Add another server
 
-1. Copy `hosts/dockhand-vm` to `hosts/<name>`, adjust hostname and disk.
+1. Copy `hosts/test-vm` to `hosts/<name>`, adjust hostname and disk.
 2. Add a `nixosConfigurations.<name>` entry in `flake.nix` with the modules it needs.
 3. `mise run nix:host-keys <name>` generates its ssh host key and prints its age key.
 4. In `.sops.yaml`, add that age key to `keys:` as `&<name>`, add `*<name>` to the rule of each

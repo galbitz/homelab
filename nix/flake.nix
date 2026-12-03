@@ -14,16 +14,15 @@
   };
 
   outputs = { nixpkgs, disko, sops-nix, ... }: {
-    nixosConfigurations.dockhand-vm = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.test-vm = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
-        ./hosts/dockhand-vm
+        ./hosts/test-vm
         ./modules/base.nix
         ./modules/autoupdate.nix
         ./modules/docker.nix
-        ./modules/dockhand.nix
         ./modules/mta.nix
       ];
     };

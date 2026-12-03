@@ -6,7 +6,7 @@
     ./disk.nix
   ];
 
-  networking.hostName = "dockhand-vm";
+  networking.hostName = "test-vm";
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
@@ -18,7 +18,6 @@
 
   services.qemuGuest.enable = true;
 
-  homelab.dockhand.enable = true;
   homelab.mta.enable = true;
   homelab.autoupdate = {
     enable = true;

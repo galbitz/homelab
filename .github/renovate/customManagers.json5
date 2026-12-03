@@ -27,7 +27,7 @@
         "/(^|/)nix/.+\\.(nix|sh)$/",
       ],
       matchStrings: [
-        // # renovate: datasource=docker depName=fnsys/dockhand
+        // # renovate: datasource=docker depName=example/image
         // default = "v1.0.59";
         // # renovate: datasource=docker depName=nixos/nix
         // nix_version="2.36.0"
