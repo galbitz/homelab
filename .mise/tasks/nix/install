@@ -5,7 +5,7 @@ set -euo pipefail
 host="${1:?usage: nix:install <host-config> <ip>}"
 ip="${2:?usage: nix:install <host-config> <ip>}"
 
-keys="$MISE_CONFIG_ROOT/nix/hosts/$host/host-keys.yaml"
+keys="$MISE_CONFIG_ROOT/nix/secrets/host-keys/$host.yaml"
 [ -f "$keys" ] || { echo "$keys is missing, run: mise run nix:host-keys $host" >&2; exit 1; }
 
 # tmpfs, the plaintext keys never touch the disk

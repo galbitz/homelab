@@ -18,8 +18,6 @@
 
   services.qemuGuest.enable = true;
 
-  sops.defaultSopsFile = ./secrets.yaml;
-
   homelab.dockhand.enable = true;
   homelab.mta.enable = true;
 

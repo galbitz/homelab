@@ -7,8 +7,8 @@ flake.nix                    host definitions
 hosts/<name>/default.nix     host specific settings (hardware, hostname, enabled services)
 hosts/<name>/disk.nix        disk layout (disko)
 modules/                     reusable pieces, roughly one per ansible role
-hosts/<name>/secrets.yaml    sops encrypted secrets, decrypted on the host (sops-nix)
-hosts/<name>/host-keys.yaml  sops encrypted ssh host key, restored by nix:install
+secrets/<module>.yaml        sops encrypted secrets of modules/<module>.nix, decrypted on the host (sops-nix)
+secrets/host-keys/<name>.yaml  sops encrypted ssh host key, restored by nix:install
 ```
 
 Currently one test host: `dockhand-vm` (docker + [Dockhand](https://dockhand.pro) on port 3000).
@@ -60,12 +60,18 @@ mise run nix:deploy dockhand-vm <ip>     # build locally and switch the server
 
 ## Secrets and host keys
 
-Each host has two sops files in `hosts/<name>/`:
+All sops files live in `secrets/`, laid out like `modules/`:
 
-- `secrets.yaml`: the host's secrets. The host decrypts it at activation with its ssh host key
-  (sops-nix). Also encrypted to the workstation's `age.key`, for editing: `sops nix/hosts/<name>/secrets.yaml`.
-- `host-keys.yaml`: the host's ssh host key (ed25519), encrypted to `age.key` only. `nix:install` copies it
-  to the new system, so a reinstalled host keeps its identity and can decrypt its secrets on first boot.
+- `secrets/<module>.yaml`: the secrets of `modules/<module>.nix`, which points its `sops.secrets` at it
+  with `sopsFile`. Shared by every host that enables the module: each such host must be a recipient in
+  the file's `.sops.yaml` rule, and decrypts it at activation with its ssh host key (sops-nix). Also
+  encrypted to the workstation's `age.key`, for editing: `sops nix/secrets/<module>.yaml`.
+- `secrets/host-keys/<name>.yaml`: the host's ssh host key (ed25519), encrypted to `age.key` only.
+  `nix:install` copies it to the new system, so a reinstalled host keeps its identity and can decrypt
+  its secrets on first boot.
+
+The age keys are defined once at the top of `.sops.yaml` (`&admin`, `&<host>`) and referenced in the rules.
+After changing a rule's recipients, run `sops updatekeys nix/secrets/<module>.yaml`.
 
 `mta_remotes` is a copy of `MTA_REMOTES` in `.env.json` (used by ansible); change both.
 
@@ -74,6 +80,6 @@ Each host has two sops files in `hosts/<name>/`:
 1. Copy `hosts/dockhand-vm` to `hosts/<name>`, adjust hostname and disk.
 2. Add a `nixosConfigurations.<name>` entry in `flake.nix` with the modules it needs.
 3. `mise run nix:host-keys <name>` generates its ssh host key and prints its age key.
-4. In `.sops.yaml`, copy the `dockhand-vm/secrets` rule for the new host with that age key, then create
-   `sops nix/hosts/<name>/secrets.yaml`.
+4. In `.sops.yaml`, add that age key to `keys:` as `&<name>`, add `*<name>` to the rule of each
+   `secrets/<module>.yaml` the host's modules use, and run `sops updatekeys` on those files.
 5. `git add nix/`, then install as above.

@@ -4,7 +4,7 @@
 set -euo pipefail
 host="${1:?usage: nix:host-keys <host-config>}"
 cd "$MISE_CONFIG_ROOT"
-out="nix/hosts/$host/host-keys.yaml"
+out="nix/secrets/host-keys/$host.yaml"
 [ -d "nix/hosts/$host" ] || { echo "nix/hosts/$host does not exist" >&2; exit 1; }
 [ ! -e "$out" ] || { echo "$out already exists, not replacing the host's identity" >&2; exit 1; }
 

@@ -1,4 +1,8 @@
 ---
+# age keys, referenced below. Hosts: from `mise run nix:host-keys <name>`.
+keys:
+  - &admin age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
+  - &dockhand-vm age1ekel5m8cdfslvqm3rguk8tdx5g6cv9sw8pvtthg9r4tx4nqgj9sst77sfs
 creation_rules:
   - # IMPORTANT: This rule MUST be above the others
     path_regex: talos/.*\.sops\.ya?ml
@@ -19,16 +23,16 @@ creation_rules:
       - age:
           - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
   - # ssh host private keys of NixOS hosts, only used by nix:install. Never add hosts here.
-    path_regex: nix/hosts/[^/]+/host-keys\.yaml
+    path_regex: nix/secrets/host-keys/[^/]+\.yaml
     key_groups:
       - age:
-          - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
-  - # NixOS secrets, decrypted on the host with its ssh host key (sops-nix)
-    path_regex: nix/hosts/dockhand-vm/secrets\.yaml
+          - *admin
+  - # NixOS secrets of the mta module, decrypted on each host that enables it (sops-nix)
+    path_regex: nix/secrets/mta\.yaml
     key_groups:
       - age:
-          - age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
-          - age1ekel5m8cdfslvqm3rguk8tdx5g6cv9sw8pvtthg9r4tx4nqgj9sst77sfs # dockhand-vm
+          - *admin
+          - *dockhand-vm
 stores:
   yaml:
     indent: 2

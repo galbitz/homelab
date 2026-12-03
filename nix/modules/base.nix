@@ -23,7 +23,7 @@ in
 
   services.openssh = {
     enable = true;
-    # restored by nix:install from hosts/<name>/host-keys.yaml, and used by sops-nix
+    # restored by nix:install from secrets/host-keys/<name>.yaml, and used by sops-nix
     hostKeys = [
       {
         type = "ed25519";
