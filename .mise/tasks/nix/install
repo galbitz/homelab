@@ -27,11 +27,67 @@ for name, content in json.load(sys.stdin).items():
 ' "$extra/etc/ssh"
 [ -s "$extra/etc/ssh/ssh_host_ed25519_key" ] || { echo "no ed25519 key in $keys" >&2; exit 1; }
 
-# until the reboot into the installed system the ISO has its own, random host key
-NIX_DOCKER_MOUNT="$extra" "$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh" \
-  nix run github:nix-community/nixos-anywhere -- \
-  --flake ".#${host}" \
-  --target-host "root@${ip}" \
-  --extra-files "$extra" \
-  --ssh-option StrictHostKeyChecking=no \
-  --ssh-option UserKnownHostsFile=/dev/null
+nix_runner="$MISE_CONFIG_ROOT/nix/scripts/nix-docker.sh"
+host_config=".#nixosConfigurations.${host}.config"
+
+# Build both paths before touching the target so a build failure cannot leave a wiped disk.
+disko_script=$("$nix_runner" nix build --no-link --print-out-paths "${host_config}.system.build.diskoScript")
+system_closure=$("$nix_runner" nix build --no-link --print-out-paths "${host_config}.system.build.toplevel")
+swap_devices=$("$nix_runner" nix eval --raw "${host_config}.swapDevices" --apply '
+  devices: builtins.concatStringsSep "\n" (
+    builtins.filter (device: builtins.substring 0 5 device == "/dev/") (
+      map (swap: swap.device) devices
+    )
+  )
+')
+
+anywhere() {
+  NIX_DOCKER_MOUNT="$extra" "$nix_runner" nix run github:nix-community/nixos-anywhere -- \
+    --store-paths "$disko_script" "$system_closure" \
+    --target-host "root@${ip}" \
+    --extra-files "$extra" \
+    --ssh-option StrictHostKeyChecking=no \
+    --ssh-option UserKnownHostsFile=/dev/null \
+    "$@"
+}
+
+target() {
+  ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "root@${ip}" "$@"
+}
+
+# Until the reboot into the installed system the installer has its own, random host key.
+# The installer runs from RAM; on small hosts (thin, 1.5 GB) copying the system runs it out of memory,
+# and its nix store is a small tmpfs. So in steps:
+anywhere --phases kexec
+# Its nix.conf has min-free = 512M: with less free on the tmpfs, nix garbage collects in the middle of
+# copying and deletes paths still needed ("path ... is not valid"). Turn that off.
+target '
+  set -eu
+  conf=/etc/nix/nix.conf
+  if [ -L "$conf" ]; then cp --remove-destination "$(readlink -f "$conf")" "$conf"; fi
+  sed -i -e "/^min-free/d" -e "/^max-free/d" "$conf"
+  echo "min-free = 0" >> "$conf"
+'
+anywhere --phases disko
+# Disko formats swap partitions but doesn't turn them on.
+if [ -n "$swap_devices" ]; then
+  target '
+    set -eu
+    while IFS= read -r swap; do
+      if ! dev=$(readlink -e -- "$swap") || [ ! -b "$dev" ]; then
+        echo "Configured swap device is missing: $swap" >&2
+        exit 1
+      fi
+      active=$(swapon --show=NAME --noheadings --raw)
+      if ! printf "%s\n" "$active" | grep -Fqx -- "$dev"; then
+        swapon -- "$dev"
+        active=$(swapon --show=NAME --noheadings --raw)
+        if ! printf "%s\n" "$active" | grep -Fqx -- "$dev"; then
+          echo "Configured swap device is not active: $dev" >&2
+          exit 1
+        fi
+      fi
+    done
+  ' <<< "$swap_devices"
+fi
+anywhere --phases install,reboot

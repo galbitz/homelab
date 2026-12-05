@@ -9,6 +9,11 @@ in
 {
   time.timeZone = "America/Toronto";
 
+  # Blank the console, which also lets the monitor sleep, after 5 idle minutes; the kernel default is
+  # never. Some monitors briefly signal a disconnect when they go to standby and the screen turns
+  # straight back on: force the port connected on those hosts (see hosts/thin).
+  boot.kernelParams = [ "consoleblank=300" ];
+
   environment.systemPackages = with pkgs; [
     git
     curl

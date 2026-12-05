@@ -3,6 +3,7 @@
 keys:
   - &admin age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
   - &test-vm age1ekel5m8cdfslvqm3rguk8tdx5g6cv9sw8pvtthg9r4tx4nqgj9sst77sfs
+  - &thin age1t6txdz9zpng47f9gz4x8uysth4u8k9s2g5mzjjyat64khe99dfvsf5llpn
 creation_rules:
   - # IMPORTANT: This rule MUST be above the others
     path_regex: talos/.*\.sops\.ya?ml
@@ -33,18 +34,48 @@ creation_rules:
       - age:
           - *admin
           - *test-vm
+          - *thin
   - # NixOS secrets of the autoupdate module, decrypted on each host that enables it (sops-nix)
     path_regex: ^nix/secrets/autoupdate\.yaml$
     key_groups:
       - age:
           - *admin
           - *test-vm
+          - *thin
   - # NixOS secrets of the nut module, decrypted on each host that enables it (sops-nix)
     path_regex: ^nix/secrets/nut\.yaml$
     key_groups:
       - age:
           - *admin
           - *test-vm
+          - *thin
+  - # NixOS secrets of the alloy module, decrypted on each host that enables it (sops-nix)
+    path_regex: ^nix/secrets/alloy\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *test-vm
+          - *thin
+  - path_regex: ^nix/secrets/newt/thin\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *thin
+  # Beszel agent token and fingerprint, one file per host, each encrypted only to that host and admin
+  - path_regex: ^nix/secrets/beszel-agent/thin\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *thin
+  # Pangolin site credentials of the newt module, one file per host, each encrypted only to that
+  # host and admin. When a host moves to NixOS, add a rule for its file above this one:
+  #   - path_regex: ^nix/secrets/newt/<host>\.yaml$
+  #     key_groups: [{age: [*admin, *<host>]}]
+  # and run `sops updatekeys nix/secrets/newt/<host>.yaml`. Never list a host in this catch-all.
+  - path_regex: ^nix/secrets/newt/[^/]+\.yaml$
+    key_groups:
+      - age:
+          - *admin
 stores:
   yaml:
     indent: 2

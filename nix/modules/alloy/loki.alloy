@@ -1,0 +1,12 @@
+// Grafana Cloud Loki, all logs go here. LOKI_* come from the environment file of the alloy service.
+
+loki.write "grafanacloud" {
+	endpoint {
+		url = sys.env("LOKI_URL")
+
+		basic_auth {
+			username = sys.env("LOKI_USER")
+			password = sys.env("LOKI_TOKEN")
+		}
+	}
+}

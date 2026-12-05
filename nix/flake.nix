@@ -13,19 +13,30 @@
     };
   };
 
-  outputs = { nixpkgs, disko, sops-nix, ... }: {
-    nixosConfigurations.test-vm = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      modules = [
-        disko.nixosModules.disko
-        sops-nix.nixosModules.sops
-        ./hosts/test-vm
-        ./modules/base.nix
-        ./modules/autoupdate.nix
-        ./modules/docker.nix
-        ./modules/mta.nix
-        ./modules/nut.nix
-      ];
+  outputs = { nixpkgs, disko, sops-nix, ... }:
+    let
+      # Every host gets the homelab.* modules; hosts/<name> enables the ones it needs.
+      mkHost = name: extraModules: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          disko.nixosModules.disko
+          sops-nix.nixosModules.sops
+          ./hosts/${name}
+          ./modules/base.nix
+          ./modules/alloy.nix
+          ./modules/autoupdate.nix
+          ./modules/beszel-agent.nix
+          ./modules/mta.nix
+          ./modules/newt.nix
+          ./modules/nut.nix
+          ./modules/tailscale.nix
+        ] ++ extraModules;
+      };
+    in
+    {
+      nixosConfigurations = {
+        test-vm = mkHost "test-vm" [ ./modules/docker.nix ];
+        thin = mkHost "thin" [ ];
+      };
     };
-  };
 }

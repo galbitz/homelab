@@ -11,8 +11,13 @@ secrets/<module>.yaml        sops encrypted secrets of modules/<module>.nix, dec
 secrets/host-keys/<name>.yaml  sops encrypted ssh host key, restored by nix:install
 ```
 
-Currently one host: `test-vm`, a throwaway VM for trying out experimental modules and changes before
-they go to real hosts.
+Hosts:
+
+- `test-vm`: a throwaway VM for trying out experimental modules and changes before they go to real hosts.
+- `thin`: HP t430 with the UPS (192.168.1.4), replacing `ansible/thin.yml` and the hand installed
+  tailscale and beszel-agent: nut server, newt, alloy, mta, tailscale (exit node, LAN route),
+  beszel-agent. After install, run `sudo tailscale login` once on it, then approve its exit node and
+  subnet route in the Tailscale admin console (a reinstall is a new device there).
 
 ## Prerequisites (workstation)
 
@@ -46,7 +51,9 @@ Flakes only see files tracked by git, so `git add nix/` after creating new files
    mise run nix:install test-vm <ip>
    ```
 
-   This partitions the disk, installs NixOS and reboots into it. After reboot only the ssh key
+   This partitions the disk, installs NixOS and reboots into it. The installer runs from RAM, so
+   on hosts with little memory (< 2 GB) give `disk.nix` a swap partition: `nix:install` turns it on
+   before copying the system (see `hosts/thin/disk.nix`). After reboot only the ssh key
    from `modules/base.nix` works.
 
 ## Change something
@@ -85,6 +92,10 @@ All sops files live in `secrets/`, laid out like `modules/`:
   with `sopsFile`. Shared by every host that enables the module: each such host must be a recipient in
   the file's `.sops.yaml` rule, and decrypts it at activation with its ssh host key (sops-nix). Also
   encrypted to the workstation's `age.key`, for editing: `sops nix/secrets/<module>.yaml`.
+- `secrets/newt/<name>.yaml`, `secrets/beszel-agent/<name>.yaml`: exception for per-host secrets, the
+  host's own Pangolin site credentials (`id`, `secret`) and Beszel agent `token`/`fingerprint`.
+  Encrypted only to that host and `age.key`: give each host its own rule in `.sops.yaml` above the
+  catch-all `newt/` one.
 - `secrets/host-keys/<name>.yaml`: the host's ssh host key (ed25519), encrypted to `age.key` only.
   `nix:install` copies it to the new system, so a reinstalled host keeps its identity and can decrypt
   its secrets on first boot.
@@ -93,12 +104,16 @@ The age keys are defined once at the top of `.sops.yaml` (`&admin`, `&<host>`) a
 After changing a rule's recipients, run `sops updatekeys nix/secrets/<module>.yaml`.
 
 `mta_remotes` is a copy of `MTA_REMOTES` and `secrets/autoupdate.yaml`'s `notification_email` a copy of
-`HOMELAB_EMAIL` in `.env.json` (used by ansible); change both.
+`HOMELAB_EMAIL` in `.env.json` (used by ansible); change both. Likewise `secrets/newt/thin.yaml` and
+`services2.yaml` copy `PANGOLIN_NEWT_{ID,SECRET}_{THIN,DOCKER_SERVER}`, and `secrets/alloy.yaml`'s
+`loki_token` copies `GRAFANA_CLOUD_LOKI_TOKEN` (and `prometheus_token`, needed by the alloy `generic`
+profile and not added yet, would copy `GRAFANA_CLOUD_PROMETHEUS_TOKEN`).
 
 ## Add another server
 
 1. Copy `hosts/test-vm` to `hosts/<name>`, adjust hostname and disk.
-2. Add a `nixosConfigurations.<name>` entry in `flake.nix` with the modules it needs.
+2. Add a `nixosConfigurations.<name> = mkHost "<name>" [ ];` entry in `flake.nix`, and enable the
+   `homelab.*` modules it needs in `hosts/<name>/default.nix`.
 3. `mise run nix:host-keys <name>` generates its ssh host key and prints its age key.
 4. In `.sops.yaml`, add that age key to `keys:` as `&<name>`, add `*<name>` to the rule of each
    `secrets/<module>.yaml` the host's modules use, and run `sops updatekeys` on those files.

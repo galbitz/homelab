@@ -1,0 +1,10 @@
+// Syslog receiver for other devices on the network (UDP 1514)
+
+loki.source.syslog "syslog" {
+	listener {
+		address  = "0.0.0.0:1514"
+		protocol = "udp"
+	}
+
+	forward_to = [loki.write.grafanacloud.receiver]
+}

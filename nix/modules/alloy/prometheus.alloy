@@ -1,0 +1,13 @@
+// Grafana Cloud Prometheus, all metrics go here. PROMETHEUS_* come from the environment file of the
+// alloy service.
+
+prometheus.remote_write "grafanacloud" {
+	endpoint {
+		url = sys.env("PROMETHEUS_URL")
+
+		basic_auth {
+			username = sys.env("PROMETHEUS_USER")
+			password = sys.env("PROMETHEUS_TOKEN")
+		}
+	}
+}
