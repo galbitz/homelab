@@ -72,6 +72,7 @@
     enable = true;
     exitNode = true;
     routes = [ "192.168.1.0/24" ];
+    tags = [ "tag:server" ]; # logs in by itself; secrets/tailscale.yaml
   };
   homelab.beszel-agent.enable = true; # secrets/beszel-agent/thin.yaml
 

@@ -56,6 +56,12 @@ creation_rules:
           - *admin
           - *test-vm
           - *thin
+  - # NixOS secrets of the tailscale module (OAuth client secret), decrypted on hosts that set tags
+    path_regex: ^nix/secrets/tailscale\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *thin
   - path_regex: ^nix/secrets/newt/thin\.yaml$
     key_groups:
       - age:

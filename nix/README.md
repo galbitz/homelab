@@ -16,8 +16,9 @@ Hosts:
 - `test-vm`: a throwaway VM for trying out experimental modules and changes before they go to real hosts.
 - `thin`: HP t430 with the UPS (192.168.1.4), replacing `ansible/thin.yml` and the hand installed
   tailscale and beszel-agent: nut server, newt, alloy, mta, tailscale (exit node, LAN route),
-  beszel-agent. After install, run `sudo tailscale login` once on it, then approve its exit node and
-  subnet route in the Tailscale admin console (a reinstall is a new device there).
+  beszel-agent. It logs in to Tailscale by itself as `tag:server`, with the OAuth client secret in
+  `secrets/tailscale.yaml`; the tailnet policy's `autoApprovers` approve its exit node and subnet
+  route. A reinstall is a new device in the admin console: delete the old one.
 
 ## Prerequisites (workstation)
 
