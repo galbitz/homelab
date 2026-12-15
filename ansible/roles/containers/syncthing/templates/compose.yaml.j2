@@ -10,6 +10,8 @@ services:
         hostname: syncthing-container
         environment:
         - TZ=America/Toronto
+        - PUID=0
+        - GUID=0
         volumes:
         - "{{ containers_syncthing_dir }}/config:/config"
         - "{{ containers_notes_storage_dir }}:/notes"
