@@ -9,7 +9,7 @@
 set -euo pipefail
 
 # renovate: datasource=docker depName=nixos/nix
-nix_version="2.36.0"
+nix_version="2.36.1"
 nix_image="nixos/nix:$nix_version"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
