@@ -33,6 +33,12 @@
       "automerge": true
     },
     {
+      "description": "No weekly mise.lock bump: it would share the lock file maintenance PR with flake.lock and block its automerge; mise tools still get normal update PRs",
+      "matchManagers": ["mise"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false
+    },
+    {
       "matchPackageNames": ["louislam/uptime-kuma"],
       "sourceUrl": "https://github.com/louislam/uptime-kuma"
     },
