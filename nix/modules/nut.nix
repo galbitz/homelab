@@ -62,6 +62,7 @@ in
       users.admin = {
         passwordFile = config.sops.secrets.nut_admin_password.path;
         upsmon = "primary";
+        instcmds = [ "ALL" ]; # e.g. upscmd -u admin CP@thin beeper.disable
       };
 
       upsmon.enable = false;
