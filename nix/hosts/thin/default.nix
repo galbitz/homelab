@@ -18,6 +18,8 @@
       prefixLength = 24;
     }
   ];
+  # Wake on magic packet to c4:65:16:30:f6:4a. Also needs WoL enabled in the BIOS (Power Management).
+  networking.interfaces.enp1s0.wakeOnLan.enable = true;
   networking.defaultGateway = {
     address = "192.168.1.1";
     interface = "enp1s0";
