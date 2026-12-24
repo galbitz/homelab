@@ -6,10 +6,9 @@
     containers_traefik_main_domain: "home.04a.ca"
     containers_traefik_secondary_domain: "tunnel.04a.ca"
     file_backup_list_of_folders_to_backup:
-      - "/opt/docker/data/jellyfin"
-      - "/opt/docker/data/portainer/data"
-      - "/opt/docker/data/uptime-kuma"
-      - "/opt/docker/data/beszel/beszel-hub"
+      - "/opt/docker/jellyfin"
+      - "/opt/docker/uptime-kuma"
+      - "/opt/docker/beszel/beszel-hub"
     file_backup_destination: "/mnt/backup"
     file_backup_schedule_hour: "1"
     file_backup_schedule_minute: "0"
