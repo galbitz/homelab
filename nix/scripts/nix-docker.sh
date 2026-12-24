@@ -23,8 +23,10 @@ args=(
   --rm -i
   -v "$root":/work
   -w /work/nix
-  # first use copies the image's /nix into the volume, later runs reuse the downloaded packages
-  -v homelab-nix-store:/nix
+  # first use copies the image's /nix into the volume, later runs reuse the downloaded packages.
+  # One volume per nix version: the image's /etc links into its own /nix/store, which a volume
+  # filled from an older image doesn't have (nix then fails: group 'nixbld' does not exist).
+  -v "homelab-nix-store-$nix_version":/nix
   -v homelab-nix-cache:/root/.cache
   -e "NIX_CONFIG=experimental-features = nix-command flakes
 sandbox = false"

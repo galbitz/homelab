@@ -26,9 +26,11 @@ Nothing needs installing besides docker (your user must be in the `docker` group
 with your key (1Password's `~/.1password/agent.sock` is picked up automatically, or `SSH_AUTH_SOCK`).
 
 The mise tasks run nix through `scripts/nix-docker.sh`, which uses the `nixos/nix` image with two
-docker volumes (`homelab-nix-store`, `homelab-nix-cache`) so downloads are cached between runs.
+docker volumes (`homelab-nix-store-<nix version>`, `homelab-nix-cache`) so downloads are cached between runs.
+The store volume is per nix version, so a new image starts with an empty one: remove the old ones
+with `docker volume ls -q | grep homelab-nix-store-`.
 If nix is installed on the workstation it is used instead; set `NIX_USE_DOCKER=1` to force docker.
-To start from scratch: `docker volume rm homelab-nix-store homelab-nix-cache`.
+To start from scratch: `docker volume rm homelab-nix-store-<nix version> homelab-nix-cache`.
 
 Flakes only see files tracked by git, so `git add nix/` after creating new files.
 

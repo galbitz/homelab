@@ -37,6 +37,7 @@
       nixosConfigurations = {
         test-vm = mkHost "test-vm" [ ./modules/docker.nix ];
         thin = mkHost "thin" [ ];
+        services3 = mkHost "services3" [ ./modules/docker.nix ];
       };
     };
 }

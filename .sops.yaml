@@ -4,6 +4,7 @@ keys:
   - &admin age1rmlyc7jr5a0eqtlz9gdr2lwlnz2r9gcfz3w2ah6jyk4a8uy47sasfyxdzj
   - &test-vm age1ekel5m8cdfslvqm3rguk8tdx5g6cv9sw8pvtthg9r4tx4nqgj9sst77sfs
   - &thin age1t6txdz9zpng47f9gz4x8uysth4u8k9s2g5mzjjyat64khe99dfvsf5llpn
+  - &services3 age1gffld24f8mcmcvaaxl47d3vgewcgp9h4jpa4y7cqm6209g0gzdas9y4eeh
 creation_rules:
   - # IMPORTANT: This rule MUST be above the others
     path_regex: talos/.*\.sops\.ya?ml
@@ -35,6 +36,7 @@ creation_rules:
           - *admin
           - *test-vm
           - *thin
+          - *services3
   - # NixOS secrets of the autoupdate module, decrypted on each host that enables it (sops-nix)
     path_regex: ^nix/secrets/autoupdate\.yaml$
     key_groups:
@@ -42,6 +44,7 @@ creation_rules:
           - *admin
           - *test-vm
           - *thin
+          - *services3
   - # NixOS secrets of the nut module, decrypted on each host that enables it (sops-nix)
     path_regex: ^nix/secrets/nut\.yaml$
     key_groups:
@@ -56,6 +59,7 @@ creation_rules:
           - *admin
           - *test-vm
           - *thin
+          - *services3
   - # NixOS secrets of the tailscale module (OAuth client secret), decrypted on hosts that set tags
     path_regex: ^nix/secrets/tailscale\.yaml$
     key_groups:
