@@ -18,6 +18,14 @@ no nix, so they run anywhere docker does.
 `stack-<name>.service`. A deploy that changes a stack reloads it (`compose up -d`, only changed
 containers are recreated). `systemctl status stack-<name>`, `journalctl -u stack-<name>`.
 
+## Image updates
+
+Renovate opens a PR per image update (branch `renovate/stacks-*`, title ending in `(stacks)`).
+Minor and patch updates are merged by Renovate itself once the release is 3 days old and the
+`Stacks` (compose files valid, images exist) and `Nix` (hosts build) workflows pass. Majors stay open
+for review. A merged update reaches a host at its weekly upgrade (`homelab.autoupdate`), or right
+away with `mise run nix:deploy <host> <ip>`; only the changed containers are recreated.
+
 ## Without nix
 
 ```

@@ -4,6 +4,7 @@ name: Nix
   push:
     paths:
       - "nix/**"
+      - "stacks/**" # hosts copy their stacks into the system
       - ".github/workflows/nix.yml"
 
 # Hosts upgrade themselves from main (modules/autoupdate.nix), so everything on main must build.

@@ -1,0 +1,57 @@
+---
+name: Stacks
+"on":
+  push:
+    paths:
+      - "stacks/**"
+      - "nix/secrets/stacks/**"
+      - ".github/workflows/stacks.yml"
+
+# Renovate automerges stack image updates only when this passes (and Nix, which builds the hosts).
+jobs:
+  validate:
+    name: Validate stacks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the codebase.
+        uses: actions/checkout@v7
+
+      - name: Compose files and images
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          failed=0
+          for host_env in stacks/*.env; do
+            host="$(basename "$host_env" .env)"
+            for dir in stacks/*/; do
+              name="$(basename "$dir")"
+              args=(--project-name "$name" --project-directory "$dir" --env-file "$host_env")
+              # Secrets are sops dotenv: the names are readable, the values aren't needed here.
+              secrets="nix/secrets/stacks/$name.env"
+              if [ -f "$secrets" ]; then
+                grep -oE '^[A-Za-z_][A-Za-z0-9_]*=' "$secrets" | grep -v '^sops_' |
+                  sed 's/=$/=ci-placeholder/' > "$tmp/$name.env"
+                args+=(--env-file "$tmp/$name.env")
+              fi
+              if docker compose "${args[@]}" config --quiet; then
+                echo "ok: $name ($host)"
+                docker compose "${args[@]}" config --images >> "$tmp/images"
+              else
+                echo "::error file=$dir/compose.yaml::$name does not validate with $host_env"
+                failed=1
+              fi
+            done
+          done
+
+          # Every image tag must exist (a typo or a pulled tag would only show at the host's upgrade)
+          for image in $(sort -u "$tmp/images"); do
+            if docker buildx imagetools inspect "$image" > /dev/null; then
+              echo "ok: $image"
+            else
+              echo "::error::image not found: $image"
+              failed=1
+            fi
+          done
+
+          exit "$failed"
