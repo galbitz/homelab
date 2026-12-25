@@ -60,6 +60,18 @@ creation_rules:
           - *test-vm
           - *thin
           - *services3
+  - # NixOS secrets of the network-mounts module (TrueNAS share credentials), decrypted on hosts that mount them
+    path_regex: ^nix/secrets/network-mounts\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *services3
+  - # NixOS secrets of the backup module (restic repository password), decrypted on hosts that back up
+    path_regex: ^nix/secrets/backup\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *services3
   - # NixOS secrets of the tailscale module (OAuth client secret), decrypted on hosts that set tags
     path_regex: ^nix/secrets/tailscale\.yaml$
     key_groups:

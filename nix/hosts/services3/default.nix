@@ -55,6 +55,22 @@
     profile = "docker-server"; # as on services2; docker logs come with docker.nix (collectDocker)
   };
 
+  # As on services2, without notes (nothing there used it). secrets/network-mounts.yaml
+  homelab.network-mounts = {
+    enable = true;
+    mounts = {
+      music.mode = "0755"; # jellyfin, read-only
+      movies = { }; # jellyfin; qbittorrent downloads to movies/downloads
+      backup.share = "filebackup";
+    };
+  };
+
+  # Nightly restic backup of the whole data disk to /mnt/backup/services3/restic. secrets/backup.yaml
+  homelab.backup = {
+    enable = true;
+    exclude = [ "/opt/docker/jellyfin/cache" ];
+  };
+
   # Never change this after first install; it is not the NixOS version.
   system.stateVersion = "26.11";
 }

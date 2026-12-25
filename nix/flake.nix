@@ -25,8 +25,10 @@
           ./modules/base.nix
           ./modules/alloy.nix
           ./modules/autoupdate.nix
+          ./modules/backup.nix
           ./modules/beszel-agent.nix
           ./modules/mta.nix
+          ./modules/network-mounts.nix
           ./modules/newt.nix
           ./modules/nut.nix
           ./modules/tailscale.nix
