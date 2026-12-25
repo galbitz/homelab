@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/qbittorrent. Web UI on :8085; torrent traffic on 6881 tcp/udp (the
+# router forwards 6881 to the services VIP). Downloads go to the movies share, which qBittorrent.conf
+# knows as /downloads (and /downloads/incomplete): keep that path.
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.1.4-r2-ls440
+    container_name: qbittorrent
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ:-UTC}
+      - WEBUI_PORT=8085
+    volumes:
+      - ${DATA_DIR:?}/qbittorrent/config:/config
+      - ${MOVIES_DIR:?}/downloads:/downloads
+    ports:
+      - "6881:6881"
+      - "6881:6881/udp"
+      - "8085:8085"
+    restart: always

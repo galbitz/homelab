@@ -1,0 +1,73 @@
+---
+# find icons here: https://github.com/walkxcode/dashboard-icons
+- Hypervisors:
+    - Damage:
+        href: https://damage.04a.ca:8006/
+        icon: proxmox.png
+    - Bone:
+        href: https://bone.04a.ca:8006/
+        icon: proxmox.png
+    - Master:
+        href: https://master.04a.ca:8006/
+        icon: proxmox.png
+    - Hero:
+        href: https://hero.04a.ca:8006/
+        icon: proxmox.png
+    - OVHBeast:
+        href: https://ovhbeast.tn.04a.ca:8006/
+        icon: proxmox.png
+    - Load:
+        href: https://load.04a.ca:8006/
+        icon: proxmox.png
+- Services:
+    - Beszel Hub:
+        href: http://beszel.home.04a.ca:38090/
+        icon: beszel.png
+    - Home Assistant:
+        href: https://ha.04a.ca/
+        icon: home-assistant-alt.png
+    - Unifi:
+        href: https://unifi.ui.com/
+        icon: unifi.png
+    - Uptime Kuma:
+        href: https://uptime.home.04a.ca/
+        icon: uptime-kuma.png
+    - Dozzle:
+        href: https://dozzle.home.04a.ca/
+        icon: dozzle.png
+    - Traefik (local):
+        href: https://traefik.home.04a.ca/
+        icon: traefik.png
+    - Grafana (local):
+        href: https://grafana.home.04a.ca/
+        icon: grafana.png
+    - Grafana (cloud):
+        href: https://derive.grafana.net/a/grafana-setupguide-app/home
+        icon: grafana.png
+    - NUT:
+        href: https://nut.home.04a.ca/ups/default/CP
+        icon: ups.png
+    - Netboot:
+        href: http://netboot.home.04a.ca:3500/
+        icon: netboot.png
+    - Syncthing (local):
+        href: http://localhost:8384/
+        icon: syncthing.png
+    - Syncthing (hosted):
+        href: https://syncthing.pa.04a.ca/
+        icon: syncthing.png
+    - TrueNAS:
+        href: https://truenas.04a.ca/
+        icon: truenas.png
+    - Qbittorrent:
+        href: http://qbit.home.04a.ca:8085/
+        icon: qbittorrent.png
+    - SilverBullet:
+        href: https://notes.pa.04a.ca/
+        icon: silverbullet.png
+    - Pangolin:
+        href: https://pangolin.pa.04a.ca/
+        icon: pangolin.png
+    - SLZB:
+        href: http://192.168.1.38/
+        icon: zigbee2mqtt.png

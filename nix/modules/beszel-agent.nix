@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 
-# Beszel monitoring agent, reporting to the hub on docker-server. Not an ansible role: it was installed
+# Beszel monitoring agent, reporting to the hub (stacks/beszel, on services3). Not an ansible role: it was installed
 # by hand on thin with the hub's install script.
 #
 # Each host is its own system in the hub, with its own token and fingerprint, kept in
@@ -17,8 +17,8 @@ in
 
     hubUrl = lib.mkOption {
       type = lib.types.str;
-      default = "http://192.168.1.19:38090";
-      description = "URL of the Beszel hub";
+      default = "http://192.168.1.18:38090";
+      description = "URL of the Beszel hub (the services VIP, on services3: stacks/beszel)";
     };
 
     hubKey = lib.mkOption {

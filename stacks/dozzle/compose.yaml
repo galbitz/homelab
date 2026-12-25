@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/dozzle. Logs of this host's containers, through traefik as dozzle.*.
+#
+# No login, with actions and shell enabled: whoever reaches dozzle.* can stop containers and open a
+# shell in them (traefik's has the docker socket, so that is root on the host). As on services2.
+networks:
+  proxy:
+    external: true
+services:
+  app:
+    container_name: dozzle
+    image: amir20/dozzle:v11.6.3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DATA_DIR:?}/dozzle/data:/data
+    restart: always
+    networks:
+      - proxy
+    environment:
+      - DOZZLE_ENABLE_ACTIONS=true
+      - DOZZLE_ENABLE_SHELL=true
+      - DOZZLE_NO_ANALYTICS=true
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.services.dozzle.loadbalancer.server.port=8080"
+      - "traefik.http.services.dozzle.loadbalancer.server.scheme=http"
+      - "traefik.http.routers.dozzle-http.entrypoints=web"
+      - "traefik.http.routers.dozzle-http.rule=Host(`dozzle.${MAIN_DOMAIN:?}`) || Host(`dozzle.${SECONDARY_DOMAIN:?}`)"
+      - "traefik.http.routers.dozzle-https.entrypoints=websecure"
+      - "traefik.http.routers.dozzle-https.rule=Host(`dozzle.${MAIN_DOMAIN}`) || Host(`dozzle.${SECONDARY_DOMAIN}`)"
+      - "traefik.http.routers.dozzle-https.tls=true"
+      - "traefik.http.routers.dozzle-https.tls.certresolver=production"
+      - "traefik.http.routers.dozzle-https.tls.domains[0].main=*.${MAIN_DOMAIN}"
+      - "traefik.http.routers.dozzle-https.tls.domains[0].sans=*.${SECONDARY_DOMAIN}"

@@ -31,6 +31,7 @@
           ./modules/network-mounts.nix
           ./modules/newt.nix
           ./modules/nut.nix
+          ./modules/stacks.nix
           ./modules/tailscale.nix
         ] ++ extraModules;
       };

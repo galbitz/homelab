@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/netboot. netboot.xyz: TFTP on udp 69 for PXE boot, web UI on :3500
+# (menus, downloads), assets over http on :8080. PXE clients find it through the router's DHCP
+# (TFTP server / next-server, bootfile netboot.xyz.kpxe): point that at the services VIP.
+services:
+  netbootxyz:
+    image: netbootxyz/netbootxyz:0.7.6-nbxyz24
+    container_name: netbootxyz
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - PORT_RANGE=30000:30010
+      - SUBFOLDER=/
+    volumes:
+      - ${DATA_DIR:?}/netboot/config:/config
+      - ${DATA_DIR}/netboot/assets:/assets
+    ports:
+      - 3500:3000
+      - 69:69/udp
+      - 8080:80
+    restart: always

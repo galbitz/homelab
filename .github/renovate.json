@@ -22,7 +22,8 @@
   },
   "docker-compose": {
     "managerFilePatterns": [
-      "/(^|/)ansible/.+compose\\.ya?ml(?:\\.j2)?$/"
+      "/(^|/)ansible/.+compose\\.ya?ml(?:\\.j2)?$/",
+      "/^stacks/[^/]+/compose\\.ya?ml$/"
     ]
   },
   "packageRules": [

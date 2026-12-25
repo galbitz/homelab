@@ -1,0 +1,52 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/beszel_hub. The Beszel hub, on the LAN at :38090 and on the tailnet
+# as node "beszel" (tag:beszel, https through tailscale serve, tailscale-serve.json). The hub shares
+# the network of its tailscale sidecar.
+#
+# ${DATA_DIR}/beszel/beszel-hub/beszel_data holds the hub's ssh key (id_ed25519): every agent trusts
+# its public key (KEY / hubKey), so it must move with the hub. tailscale/state is the node's identity;
+# with it the node comes back as itself, without it TS_AUTHKEY logs in a new one.
+#
+# Secrets (nix/secrets/stacks/beszel.env): TS_AUTHKEY.
+services:
+  ts-beszel-hub:
+    image: tailscale/tailscale:v1.106.6
+    container_name: ts-beszel-hub
+    hostname: beszel
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY:?}
+      - TS_EXTRA_ARGS=--advertise-tags=tag:beszel
+      - TS_SERVE_CONFIG=/config/beszel-hub.json
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true # healthcheck endpoint /healthz
+      - TS_LOCAL_ADDR_PORT=127.0.0.1:41234
+      # its firewall rules through nftables; the default picks iptables-legacy, which hosts with only
+      # nftables (NixOS) don't have ("can't initialize iptables table `filter'")
+      - TS_DEBUG_FIREWALL_MODE=nftables
+    volumes:
+      - ${DATA_DIR:?}/beszel/beszel-hub/tailscale/state:/var/lib/tailscale
+      - ./tailscale-serve.json:/config/beszel-hub.json:ro
+    ports:
+      - 38090:8090
+    restart: always
+    cap_add:
+      - net_admin
+      - sys_module
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # has a tailnet IP and works
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+  beszel:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel-hub
+    network_mode: service:ts-beszel-hub
+    depends_on:
+      ts-beszel-hub:
+        condition: service_healthy
+    volumes:
+      - ${DATA_DIR}/beszel/beszel-hub/beszel_data:/beszel_data
+    restart: always

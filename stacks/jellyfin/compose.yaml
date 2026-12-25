@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/jellyfin. Reached through traefik as jellyfin.* and media.*.
+#
+# Runs as 2001:2001, which owns ${DATA_DIR}/jellyfin/config. ${DATA_DIR}/jellyfin/cache (thumbnails,
+# transcodes) isn't backed up: create it owned by 2001:2001 before the first start (on NixOS,
+# homelab.stacks does). The libraries are /music and /movies inside the container: those paths are
+# in jellyfin's database, so keep them when the shares move.
+networks:
+  proxy:
+    external: true
+services:
+  jellyfin:
+    container_name: jellyfin
+    image: jellyfin/jellyfin:12.4
+    user: "2001:2001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${DATA_DIR:?}/jellyfin/config:/config
+      - ${DATA_DIR}/jellyfin/cache:/cache
+      - ${MUSIC_DIR:?}:/music:ro
+      - ${MOVIES_DIR:?}:/movies:ro
+    environment:
+      - TZ=${TZ:-UTC}
+    restart: always
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
+      - "traefik.http.services.jellyfin.loadbalancer.server.scheme=http"
+      - "traefik.http.routers.jellyfin-http.entrypoints=web"
+      - "traefik.http.routers.jellyfin-http.rule=HostRegexp(`^jellyfin\\..+`) || HostRegexp(`^media\\..+`)"
+      - "traefik.http.routers.jellyfin-https.entrypoints=websecure"
+      - "traefik.http.routers.jellyfin-https.rule=HostRegexp(`^jellyfin\\..+`) || HostRegexp(`^media\\..+`)"
+      - "traefik.http.routers.jellyfin-https.tls=true"
+      - "traefik.http.routers.jellyfin-https.tls.certresolver=production"
+      - "traefik.http.routers.jellyfin-https.tls.domains[0].main=*.${MAIN_DOMAIN:?}"
+      - "traefik.http.routers.jellyfin-https.tls.domains[0].sans=*.${SECONDARY_DOMAIN:?}"

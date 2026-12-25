@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/uptime-kuma. Reached directly on :3001, and through traefik as uptime.*
+# (that route was in traefik's dynamic_conf.yaml, through the VIP; now labels, as the other apps).
+networks:
+  proxy:
+    external: true
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2.5.13
+    restart: unless-stopped
+    volumes:
+      - ${DATA_DIR:?}/uptime-kuma/data:/app/data
+    ports:
+      - "3001:3001"
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.services.uptime.loadbalancer.server.port=3001"
+      - "traefik.http.services.uptime.loadbalancer.server.scheme=http"
+      - "traefik.http.routers.uptime-http.entrypoints=web"
+      - "traefik.http.routers.uptime-http.rule=Host(`uptime.${MAIN_DOMAIN:?}`) || Host(`uptime.${SECONDARY_DOMAIN:?}`)"
+      - "traefik.http.routers.uptime-https.entrypoints=websecure"
+      - "traefik.http.routers.uptime-https.rule=Host(`uptime.${MAIN_DOMAIN}`) || Host(`uptime.${SECONDARY_DOMAIN}`)"
+      - "traefik.http.routers.uptime-https.tls=true"
+      - "traefik.http.routers.uptime-https.tls.certresolver=production"
+      - "traefik.http.routers.uptime-https.tls.domains[0].main=*.${MAIN_DOMAIN}"
+      - "traefik.http.routers.uptime-https.tls.domains[0].sans=*.${SECONDARY_DOMAIN}"

@@ -72,6 +72,12 @@ creation_rules:
       - age:
           - *admin
           - *services3
+  - # Secrets of the docker compose stacks (stacks/<name>), dotenv, decrypted on the hosts running them
+    path_regex: ^nix/secrets/stacks/[^/]+\.env$
+    key_groups:
+      - age:
+          - *admin
+          - *services3
   - # NixOS secrets of the tailscale module (OAuth client secret), decrypted on hosts that set tags
     path_regex: ^nix/secrets/tailscale\.yaml$
     key_groups:
@@ -89,6 +95,11 @@ creation_rules:
       - age:
           - *admin
           - *thin
+  - path_regex: ^nix/secrets/beszel-agent/services3\.yaml$
+    key_groups:
+      - age:
+          - *admin
+          - *services3
   # Pangolin site credentials of the newt module, one file per host, each encrypted only to that
   # host and admin. When a host moves to NixOS, add a rule for its file above this one:
   #   - path_regex: ^nix/secrets/newt/<host>\.yaml$

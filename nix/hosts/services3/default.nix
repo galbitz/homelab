@@ -11,11 +11,16 @@
   networking.hostName = "services3";
 
   # Static (ipam.yaml). ens18 is the VM's virtio nic.
-  # At cutover it also takes over the services VIP 192.168.1.18 from services2.
+  # 192.168.1.18 is the services VIP (DNS of the traefik routes points at it), taken over from
+  # services2's keepalived; a plain second address, as no other host shares it.
   networking.useDHCP = false;
   networking.interfaces.ens18.ipv4.addresses = [
     {
       address = "192.168.1.20";
+      prefixLength = 24;
+    }
+    {
+      address = "192.168.1.18";
       prefixLength = 24;
     }
   ];
@@ -62,6 +67,37 @@
       music.mode = "0755"; # jellyfin, read-only
       movies = { }; # jellyfin; qbittorrent downloads to movies/downloads
       backup.share = "filebackup";
+    };
+  };
+
+  # Beszel agent (the hub is stacks/beszel, on this host). Container stats come with docker: the
+  # nixpkgs module puts the agent in the docker group when docker is enabled.
+  # secrets/beszel-agent/services3.yaml: `token` (from the hub's "Add System": services3,
+  # 192.168.1.20, port 45876) and `fingerprint` (restored before the first start, so a reinstall
+  # stays the same system in the hub).
+  homelab.beszel-agent.enable = true;
+
+  # Docker compose stacks from stacks/ (values in stacks/services3.env), data in /opt/docker
+  homelab.stacks = {
+    enable = true;
+    stacks = {
+      traefik.secrets = true; # nix/secrets/stacks/traefik.env
+      newt.secrets = true; # nix/secrets/stacks/newt.env: services2's (docker-server's) Pangolin site
+      netboot = { }; # PXE: the router's DHCP must name 192.168.1.18 as TFTP server
+      qbittorrent.requiresMounts = [ "/mnt/movies" ]; # downloads to movies/downloads
+      nut = { }; # nut_webgui, for the UPS on thin
+      dozzle = { };
+      homepage = { }; # config in stacks/homepage/config, nothing in /opt/docker
+      beszel = {
+        secrets = true; # nix/secrets/stacks/beszel.env: tailscale auth key
+        stopForBackup = true; # SQLite
+      };
+      jellyfin = {
+        requiresMounts = [ "/mnt/music" "/mnt/movies" ];
+        dirs."jellyfin/cache" = "2001:2001"; # not backed up (homelab.backup.exclude)
+        stopForBackup = true; # SQLite; stops playback for the few seconds of the 01:00 backup
+      };
+      uptime-kuma.stopForBackup = true; # SQLite
     };
   };
 

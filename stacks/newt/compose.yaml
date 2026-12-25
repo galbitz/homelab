@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/newt. Tunnel client of the Pangolin site (docker-server) whose
+# resources are on *.pa.04a.ca. The targets (what newt connects to on the LAN, e.g.
+# jellyfin.home.04a.ca:443, ha.04a.ca:443) are set in Pangolin, not here. *.tunnel.04a.ca is frp on
+# wormhole, not newt.
+#
+# Secrets (nix/secrets/stacks/newt.env): NEWT_ID, NEWT_SECRET of the site. Only one newt may run with
+# them: two clients with the same id take the site from each other.
+services:
+  newt:
+    image: fosrl/newt:1.22.2
+    container_name: newt
+    restart: unless-stopped
+    environment:
+      - PANGOLIN_ENDPOINT=${PANGOLIN_ENDPOINT:-https://pangolin.pa.04a.ca}
+      - NEWT_ID=${NEWT_ID:?}
+      - NEWT_SECRET=${NEWT_SECRET:?}

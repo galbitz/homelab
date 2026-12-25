@@ -1,0 +1,66 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/traefik. Routes the apps on the proxy network by their traefik.* labels.
+#
+# The static config is given as flags rather than a traefik.yaml, so compose can fill in ACME_EMAIL
+# (traefik can't read variables in its config file). acme.json, with the Let's Encrypt account and
+# the wildcard certificates, is kept in ${DATA_DIR}/traefik/acme.
+#
+# Secrets (nix/secrets/stacks/traefik.env): CF_DNS_API_TOKEN (Cloudflare DNS challenge), ACME_EMAIL.
+networks:
+  proxy:
+    external: true
+services:
+  traefik:
+    image: docker.io/traefik:v3.8.2
+    container_name: traefik
+    command:
+      - --global.checkNewVersion=false
+      - --global.sendAnonymousUsage=false
+      - --log.level=INFO
+      - --api.dashboard=true
+      - --api.insecure=true # dashboard on :8080, published as :8180
+      - --ping=true
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --certificatesresolvers.production.acme.email=${ACME_EMAIL:?}
+      - --certificatesresolvers.production.acme.storage=/acme/acme.json
+      - --certificatesresolvers.production.acme.caServer=https://acme-v02.api.letsencrypt.org/directory
+      - --certificatesresolvers.production.acme.dnsChallenge.provider=cloudflare
+      - --certificatesresolvers.production.acme.dnsChallenge.resolvers=1.1.1.1:53
+      - --certificatesresolvers.production.acme.dnsChallenge.propagation.disableChecks=true
+      - --certificatesresolvers.production.acme.dnsChallenge.propagation.delayBeforeChecks=30s
+      - --serversTransport.insecureSkipVerify=true
+      - --providers.docker.exposedByDefault=false
+    ports:
+      - 80:80
+      - 443:443
+      - 8180:8080
+    volumes:
+      - ${DATA_DIR:?}/traefik/acme:/acme
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN:?}
+      - TZ=${TZ:-UTC}
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+      - "traefik.http.services.traefik.loadbalancer.server.scheme=http"
+      - "traefik.http.routers.traefik-http.entrypoints=web"
+      - "traefik.http.routers.traefik-http.rule=Host(`traefik.${MAIN_DOMAIN:?}`) || Host(`traefik.${SECONDARY_DOMAIN:?}`)"
+      - "traefik.http.routers.traefik-https.entrypoints=websecure"
+      - "traefik.http.routers.traefik-https.rule=Host(`traefik.${MAIN_DOMAIN}`) || Host(`traefik.${SECONDARY_DOMAIN}`)"
+      - "traefik.http.routers.traefik-https.tls=true"
+      - "traefik.http.routers.traefik-https.tls.certresolver=production"
+      - "traefik.http.routers.traefik-https.tls.domains[0].main=*.${MAIN_DOMAIN}"
+      - "traefik.http.routers.traefik-https.tls.domains[0].sans=*.${SECONDARY_DOMAIN}"
