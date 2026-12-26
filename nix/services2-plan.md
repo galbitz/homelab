@@ -29,9 +29,9 @@ image and settings, `/mnt/music` and `/mnt/movies` read-only; `cache` is created
 `homelab.stacks.stacks.jellyfin.dirs`, owned by 2001). Newt runs too (same site
 credentials, `nix/secrets/stacks/newt.env`; targets `jellyfin.home.04a.ca:443`, `ha.04a.ca:443`;
 `jellyfin.pa.04a.ca` checked end to end). Netboot runs too (TFTP checked with a
-transfer from a container; web UI `:3500`, assets `:8080`). **PXE needs a router change:** its DHCP
-names `192.168.1.17` (the retired docker-server, no answer) as TFTP server, so PXE was already
-broken before this move. Set it to `192.168.1.18`. Its bootfile is `netboot.xyz.kpxe` (BIOS only;
+transfer from a container; web UI `:3500`, assets `:8080`). PXE: the router's DHCP named
+`192.168.1.17` (the retired docker-server) as TFTP server, so PXE was already broken before this
+move; it names `192.168.1.18` now (checked 2026-12-24). Its bootfile is `netboot.xyz.kpxe` (BIOS only;
 UEFI clients need `netboot.xyz.efi`). Testing TFTP from a workstation fails on the workstation's own
 firewall (replies come from a new port), not on the server. qbittorrent runs too (24
 torrents restored, web UI `:8085`, 6881 tcp/udp, downloads to `/mnt/movies/downloads`). Its web UI
@@ -39,9 +39,9 @@ has no admin password and skips the login for `192.168.1.0/24`, as on services2.
 (`stacks/beszel`: hub key and tailscale node state came along, so agents trust it and the node is
 still `beszel.cat-wage.ts.net`; `TS_DEBUG_FIREWALL_MODE=nftables`, as NixOS has no iptables-legacy).
 Agents report again (the hub connects to them over ssh). `beszel-agent.nix`'s default `hubUrl` is
-now `.18`; thin still has `.19` until it is deployed or autoupdates, and logs a refused WebSocket
-every 10 s meanwhile. services3 has no agent yet (`homelab.beszel-agent`, needs its own
-`secrets/beszel-agent/services3.yaml`). nut_webgui (`stacks/nut`, reads
+now `.18`; thin is deployed with it
+(2026-12-24, WebSocket to `.18` connected). services3 has its own agent (`homelab.beszel-agent`,
+`secrets/beszel-agent/services3.yaml` with token and fingerprint). nut_webgui (`stacks/nut`, reads
 the UPS on thin) and dozzle run too; dozzle has no login and allows shell and actions, as on
 services2. Homepage runs too: its config is
 in the repo (`stacks/homepage/config`, read-only, same as the ansible templates, no secrets), logs
@@ -150,7 +150,7 @@ nix/modules/stacks.nix          runs each stack as a systemd unit
 | containers/qbittorrent | stack | Unchanged. |
 | containers/homepage | stack | Config read-only from the store: set `LOG_TARGETS=stdout`. Docker integration keeps working. |
 | containers/nut-server (nut_webgui only) | stack | Unchanged, still talks to thin (192.168.1.4). |
-| containers/netboot | stack | Unchanged. The router's DHCP pointed PXE at `.17` (dead): set it to `.18`. |
+| containers/netboot | stack | Unchanged. The router's DHCP pointed PXE at `.17` (dead); now `.18`. |
 | containers/newt | stack | Same id/secret as today (`nix/secrets/newt/services2.yaml`, now unused, can go at cleanup). Only one newt may run with them: two clients with the same id take the site from each other. |
 | containers/dozzle | stack | Kept, Docker is still there. |
 | portainer (no role, installed by hand) | dropped | No longer used. |
