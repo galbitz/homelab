@@ -5,7 +5,7 @@
 # (TFTP server / next-server, bootfile netboot.xyz.kpxe): point that at the services VIP.
 services:
   netbootxyz:
-    image: netbootxyz/netbootxyz:0.7.6-nbxyz24
+    image: netbootxyz/netbootxyz:0.7.6-nbxyz29
     container_name: netbootxyz
     environment:
       - PUID=1000
