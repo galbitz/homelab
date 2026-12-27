@@ -195,7 +195,7 @@ shouldn't be on the LAN to `127.0.0.1:` in the compose file, or leave it unpubli
 6. **Cutover.**
    - Stop the old stacks.
    - Final rsync of the data folder (same layout, one command).
-   - Shut down the old VM, don't delete it.
+   - Shut down the old VM, don't delete it. (Done 2026-12-27: powered off from inside the guest.)
    - (Done early: `.18` moved to services3, keepalived on services2 disabled.)
    - Turn on newt and beszel-agent.
    - Deploy, then check every route, Beszel, the Pangolin site, PXE boot and the first backup.
