@@ -2,4 +2,5 @@
 #MISE description="Install ansible requirements"
 #MISE dir="{{config_root}}/ansible"
 
-ansible-galaxy install -r roles/requirements.yml --force
+# --no-deps: resolving dependencies calls galaxy.ansible.com, see roles/requirements.yml
+ansible-galaxy install -r roles/requirements.yml --force --no-deps

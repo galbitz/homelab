@@ -1,18 +1,49 @@
 ---
+# Everything is installed from git, so builds don't depend on galaxy.ansible.com being up:
+# https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041/8
+# The install task uses --no-deps (resolving dependencies would call galaxy), so dependencies
+# of these collections must be listed here too.
 roles:
   - name: geerlingguy.docker
+    src: https://github.com/geerlingguy/ansible-role-docker.git
+    scm: git
+    version: 8.0.1
   - name: geerlingguy.dotfiles
+    src: https://github.com/geerlingguy/ansible-role-dotfiles.git
+    scm: git
+    version: 1.3.2
   - name: gantsign.visual-studio-code
+    src: https://github.com/gantsign/ansible-role-visual-studio-code.git
+    scm: git
+    version: 7.0.0
 
 collections:
-  - name: community.docker
-  - name: community.general
-  - name: ansible.posix
-  - name: prometheus.prometheus
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: 5.4.1
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 14.0.1
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 2.2.2
+  - name: https://github.com/prometheus-community/ansible.git
+    type: git
+    version: 0.31.0
   - source: https://github.com/galbitz/star4-essentials
     type: git
     version: main
   # collections:
   #   - source: /mnt/c/code/star4-essentials
   #     type: dir
-  - name: grafana.grafana
+  - name: https://github.com/grafana/grafana-ansible-collection.git
+    type: git
+    version: 6.2.0
+  # dependency of community.docker and community.general
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 1.1.5
+  # dependency of grafana.grafana
+  - name: https://github.com/ansible-collections/community.grafana.git
+    type: git
+    version: 2.3.0
