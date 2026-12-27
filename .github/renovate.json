@@ -19,8 +19,7 @@
   "lockFileMaintenance": {
     "enabled": true,
     "description": "All of Saturday: the hosted app runs only every few hours, and hosts upgrade on Sunday",
-    "schedule": ["* * * * 6"],
-    "prPriority": 10
+    "schedule": ["* * * * 6"]
   },
   "docker-compose": {
     "managerFilePatterns": [
@@ -33,7 +32,8 @@
       "description": "Weekly nix flake.lock bump (security fixes); merged once the Nix workflow builds every host, hosts pick it up at their Sunday upgrade",
       "matchManagers": ["nix"],
       "matchUpdateTypes": ["lockFileMaintenance"],
-      "automerge": true
+      "automerge": true,
+      "prPriority": 10
     },
     {
       "description": "No weekly mise.lock bump: it would share the lock file maintenance PR with flake.lock and block its automerge; mise tools still get normal update PRs",
