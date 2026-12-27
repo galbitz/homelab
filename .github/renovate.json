@@ -18,7 +18,9 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["* 0-5 * * 6"]
+    "description": "All of Saturday: the hosted app runs only every few hours, and hosts upgrade on Sunday",
+    "schedule": ["* * * * 6"],
+    "prPriority": 10
   },
   "docker-compose": {
     "managerFilePatterns": [
