@@ -56,3 +56,4 @@ kubeconfig
 kubeadm_certificate_key.creds
 # decrypted stack secrets (stacks/README.md)
 stacks/*/.env
+nix/gateway-plan.md
