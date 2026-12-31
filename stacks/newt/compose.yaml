@@ -9,7 +9,7 @@
 # them: two clients with the same id take the site from each other.
 services:
   newt:
-    image: fosrl/newt:1.22.2
+    image: fosrl/newt:1.23.0
     container_name: newt
     restart: unless-stopped
     environment:
