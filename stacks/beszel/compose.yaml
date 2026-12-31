@@ -41,7 +41,7 @@ services:
       retries: 3
       start_period: 10s
   beszel:
-    image: henrygd/beszel:0.21.2
+    image: henrygd/beszel:0.22.0
     container_name: beszel-hub
     network_mode: service:ts-beszel-hub
     depends_on:
