@@ -5,6 +5,7 @@ name: Stacks
     paths:
       - "stacks/**"
       - "nix/secrets/stacks/**"
+      - "nix/hosts/**" # which host runs which stack
       - ".github/workflows/stacks.yml"
 
 # Renovate automerges stack image updates only when this passes (and Nix, which builds the hosts).
@@ -17,15 +18,28 @@ jobs:
       - name: Check out the codebase.
         uses: actions/checkout@v7
 
+      - name: Install nix
+        uses: cachix/install-nix-action@v32
+
       - name: Compose files and images
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
           failed=0
-          for host_env in stacks/*.env; do
-            host="$(basename "$host_env" .env)"
-            for dir in stacks/*/; do
-              name="$(basename "$dir")"
+          # Each host only has the values (stacks/<host>.env) for the stacks it runs: {host: [stack, ...]}
+          (cd nix && nix eval --json .#nixosConfigurations --apply \
+            'builtins.mapAttrs (_: h: let s = h.config.homelab.stacks; in if s.enable then builtins.attrNames s.stacks else [ ])'
+          ) > "$tmp/hosts.json"
+          for dir in stacks/*/; do
+            name="$(basename "$dir")"
+            jq -e --arg s "$name" 'any(.[]; index($s))' "$tmp/hosts.json" > /dev/null ||
+              echo "::warning::$name is not checked, no host runs it"
+          done
+
+          for host in $(jq -r 'keys[]' "$tmp/hosts.json"); do
+            host_env="stacks/$host.env"
+            for name in $(jq -r --arg h "$host" '.[$h][]' "$tmp/hosts.json"); do
+              dir="stacks/$name/"
               args=(--project-name "$name" --project-directory "$dir" --env-file "$host_env")
               # Secrets are sops dotenv: the names are readable, the values aren't needed here.
               secrets="nix/secrets/stacks/$name.env"

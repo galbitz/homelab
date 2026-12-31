@@ -5,6 +5,7 @@ keys:
   - &test-vm age1ekel5m8cdfslvqm3rguk8tdx5g6cv9sw8pvtthg9r4tx4nqgj9sst77sfs
   - &thin age1t6txdz9zpng47f9gz4x8uysth4u8k9s2g5mzjjyat64khe99dfvsf5llpn
   - &services3 age1gffld24f8mcmcvaaxl47d3vgewcgp9h4jpa4y7cqm6209g0gzdas9y4eeh
+  - &gateway2 age1gxey0fxdklz7e8wjn9gkyurews3z8gwwhk2svdr3u2yq9el7gaespmgkks
 creation_rules:
   - # IMPORTANT: This rule MUST be above the others
     path_regex: talos/.*\.sops\.ya?ml
@@ -37,6 +38,7 @@ creation_rules:
           - *test-vm
           - *thin
           - *services3
+          - *gateway2
   - # NixOS secrets of the autoupdate module, decrypted on each host that enables it (sops-nix)
     path_regex: ^nix/secrets/autoupdate\.yaml$
     key_groups:
@@ -45,6 +47,7 @@ creation_rules:
           - *test-vm
           - *thin
           - *services3
+          - *gateway2
   - # NixOS secrets of the nut module, decrypted on each host that enables it (sops-nix)
     path_regex: ^nix/secrets/nut\.yaml$
     key_groups:
@@ -60,6 +63,7 @@ creation_rules:
           - *test-vm
           - *thin
           - *services3
+          - *gateway2
   - # NixOS secrets of the network-mounts module (TrueNAS share credentials), decrypted on hosts that mount them
     path_regex: ^nix/secrets/network-mounts\.yaml$
     key_groups:
@@ -72,6 +76,12 @@ creation_rules:
       - age:
           - *admin
           - *services3
+  - # The stacks of gateway2, which faces the internet: it gets no other stack's secrets. Above the catch-all
+    path_regex: ^nix/secrets/stacks/pangolin\.env$
+    key_groups:
+      - age:
+          - *admin
+          - *gateway2
   - # Secrets of the docker compose stacks (stacks/<name>), dotenv, decrypted on the hosts running them
     path_regex: ^nix/secrets/stacks/[^/]+\.env$
     key_groups:

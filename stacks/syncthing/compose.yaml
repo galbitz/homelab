@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/syncthing. Syncs the notes of silverbullet to other devices. Its device key
+# is in its config folder: never run two copies of that at the same time.
+networks:
+  pangolin:
+    external: true
+services:
+  syncthing:
+    image: lscr.io/linuxserver/syncthing:2.2.0
+    container_name: syncthing
+    hostname: syncthing-container
+    environment:
+      - TZ=${TZ:-UTC}
+      - PUID=0
+      - PGID=0
+    volumes:
+      - ${DATA_DIR:?}/syncthing/config:/config
+      - ${DATA_DIR}/notes_storage:/notes
+    networks:
+      - pangolin
+    restart: always

@@ -1,0 +1,88 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/pangolin_server. Pangolin (dashboard and API), gerbil (the WireGuard end
+# of the newt tunnels) and the traefik that serves the public routes.
+#
+# Traefik's static config is given as flags rather than a traefik_config.yml, so compose can fill in
+# ACME_EMAIL (traefik can't read variables in its config file). config.yml is mounted read-only from this
+# folder and has no secret in it: Pangolin takes that from SERVER_SECRET. A Pangolin upgrade that wants to
+# change config.yml can't, so read the release notes and change it here.
+#
+# Secrets (nix/secrets/stacks/pangolin.env): SERVER_SECRET (Pangolin encrypts data in its database with
+# it, never change it), CLOUDFLARE_DNS_API_TOKEN (DNS challenge), ACME_EMAIL.
+networks:
+  pangolin:
+    external: true
+services:
+  pangolin:
+    image: docker.io/fosrl/pangolin:1.28.3
+    container_name: pangolin
+    environment:
+      - SERVER_SECRET=${SERVER_SECRET:?}
+    volumes:
+      - ${DATA_DIR:?}/pangolin/config:/app/config
+      - ./config.yml:/app/config/config.yml:ro
+    networks:
+      - pangolin
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/v1/"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+  gerbil:
+    image: docker.io/fosrl/gerbil:1.6.1
+    container_name: gerbil
+    depends_on:
+      pangolin:
+        condition: service_healthy
+    command:
+      - --reachableAt=http://gerbil:3004
+      - --generateAndSaveKeyTo=/var/config/key # the key the newt clients know
+      - --remoteConfig=http://pangolin:3001/api/v1/
+    volumes:
+      - ${DATA_DIR}/pangolin/config:/var/config
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    ports:
+      - 51820:51820/udp
+      - 21820:21820/udp # not forwarded by ovhbeast
+      - 443:443
+      - 80:80
+    networks:
+      - pangolin
+    restart: unless-stopped
+  traefik:
+    image: docker.io/traefik:v3.8.3
+    container_name: traefik
+    network_mode: service:gerbil # its ports are published by gerbil
+    depends_on:
+      pangolin:
+        condition: service_healthy
+    command:
+      - --api.insecure=true
+      - --api.dashboard=true
+      - --ping=true
+      - --ping.entryPoint=web
+      - --log.level=INFO
+      - --providers.http.endpoint=http://pangolin:3001/api/v1/traefik-config
+      - --providers.http.pollInterval=5s
+      - --providers.file.filename=/etc/traefik/dynamic_config.yml
+      - --experimental.plugins.badger.moduleName=github.com/fosrl/badger
+      - --experimental.plugins.badger.version=v1.7.0
+      - --entryPoints.web.address=:80
+      - --entryPoints.websecure.address=:443
+      - --entryPoints.websecure.transport.respondingTimeouts.readTimeout=30m
+      - --entryPoints.websecure.http.tls.certResolver=letsencrypt
+      - --certificatesResolvers.letsencrypt.acme.email=${ACME_EMAIL:?}
+      - --certificatesResolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      - --certificatesResolvers.letsencrypt.acme.caServer=https://acme-v02.api.letsencrypt.org/directory
+      - --certificatesResolvers.letsencrypt.acme.dnsChallenge.provider=cloudflare
+      - --serversTransport.insecureSkipVerify=true
+    environment:
+      - CLOUDFLARE_DNS_API_TOKEN=${CLOUDFLARE_DNS_API_TOKEN:?}
+    volumes:
+      - ./traefik/dynamic_config.yml:/etc/traefik/dynamic_config.yml:ro
+      - ${DATA_DIR}/pangolin/config/letsencrypt:/letsencrypt
+    restart: unless-stopped

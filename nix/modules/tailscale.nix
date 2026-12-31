@@ -19,7 +19,8 @@ let
     "--ssh=${lib.boolToString cfg.ssh}"
     "--advertise-exit-node=${lib.boolToString cfg.exitNode}"
     "--advertise-routes=${lib.concatStringsSep "," cfg.routes}"
-  ];
+  ]
+  ++ lib.optional cfg.acceptRoutes "--accept-routes=true";
 in
 {
   options.homelab.tailscale = {
@@ -36,6 +37,12 @@ in
       default = [ ];
       example = [ "192.168.1.0/24" ];
       description = "Subnets to advertise to the tailnet (approved by autoApprovers, or in the admin console)";
+    };
+
+    acceptRoutes = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Use the subnets other nodes advertise. Setting it back to false doesn't undo it on the host: run `tailscale set --accept-routes=false` there";
     };
 
     ssh = lib.mkOption {

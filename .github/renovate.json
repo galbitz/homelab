@@ -57,6 +57,13 @@
       "automerge": true
     },
     {
+      "description": "Pangolin upgrades migrate its database, which can't be undone by going back a version, and may need changes in stacks/pangolin/config.yml: always reviewed. Must stay below the automerge rule above",
+      "matchManagers": ["docker-compose"],
+      "matchFileNames": ["stacks/pangolin/**"],
+      "matchPackageNames": ["docker.io/fosrl/pangolin", "docker.io/fosrl/gerbil"],
+      "automerge": false
+    },
+    {
       "description": "linuxserver tags: <version>[-r<n>][_v<libtorrent>]-ls<build>; the default docker versioning only compares tags with the same suffix, so it never saw newer builds or versions",
       "matchPackageNames": ["lscr.io/linuxserver/qbittorrent"],
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-r\\d+)?(?:_v[\\d.]+)?-ls(?<build>\\d+)$"

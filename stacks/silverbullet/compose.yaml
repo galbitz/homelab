@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# From ansible/roles/containers/silverbullet. Notes in the browser; syncthing (stacks/syncthing) syncs the
+# same folder. It has no accounts: only Pangolin's login protects it, so don't publish its port.
+networks:
+  pangolin:
+    external: true
+services:
+  silverbullet:
+    image: ghcr.io/silverbulletmd/silverbullet:3.0.1
+    container_name: silverbullet
+    environment:
+      - TZ=${TZ:-UTC}
+    volumes:
+      - ${DATA_DIR:?}/notes_storage:/space
+    networks:
+      - pangolin
+    restart: always

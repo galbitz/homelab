@@ -75,3 +75,15 @@ networks:
       - name: tplinksmartswitch
         ip: 192.168.1.47
         mac: dc:62:79:88:4f:68
+
+  # ovhbeast's vmbr1, behind its NAT; its DHCP hands out .100-.200
+  - subnet: 192.168.100.0/24
+    hosts:
+      - name: ovhbeast
+        ip: 192.168.100.1
+
+      - name: gateway
+        ip: 192.168.100.10
+
+      - name: gateway2
+        ip: 192.168.100.11
